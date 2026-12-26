@@ -1,0 +1,10 @@
+set -eu
+bash test14
+jarfile="$PWD/proto/hud1.21.11.jar"
+rm -f "$jarfile"
+(cd classes14 && zip -qr "$jarfile" czupaz)
+(cd design && zip -qr "$jarfile" assets *.json)
+out="$PWD/CzupaZ-Clover-Server-2.7.0.jar"
+rm -f "$out"
+(cd classes14 && zip -q "$out" czupaz/CloverRelay*.class)
+(cd server && zip -q "$out" fabric.mod.json)

@@ -1,0 +1,7 @@
+set -eu
+bash compile14
+java -jar lib/ecj.jar -21 -proc:none -classpath classes14:$(ls lib/gson*.jar|head -1) -d tests tests/Preview.java tests/ArtTest.java
+dir=$(mktemp -d)
+(cd "$dir" && java -Djava.awt.headless=true -ea -cp "$OLDPWD/classes14:$OLDPWD/design:$OLDPWD/tests:$OLDPWD/lib/*" czupaz.Preview)
+cp "$dir/menu.png" menu.png
+java -Djava.awt.headless=true -ea -cp "classes14:tests:lib/mc.jar" czupaz.ArtTest

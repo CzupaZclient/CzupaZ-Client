@@ -1,0 +1,8 @@
+set -eu
+mkdir -p lib
+curl -fsSL https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.40.0/ecj-3.40.0.jar -o lib/ecj.jar
+curl -fsSL https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.11/intermediary-1.21.11-v2.jar -o lib/mappings.jar
+curl -fsSL https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.11.2/tiny-remapper-0.11.2-fat.jar -o lib/remap.jar
+sha256sum -c tools.sha256
+python3 deps14.py
+bash package14

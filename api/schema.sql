@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS outfits (
+ id TEXT PRIMARY KEY, code TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS outfits_exp ON outfits(expires);
+CREATE TABLE IF NOT EXISTS pending (
+ challenge TEXT PRIMARY KEY, id TEXT NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pending_exp ON pending(expires);

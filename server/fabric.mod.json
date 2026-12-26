@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"czupazhud","version":"2.7.0","name":"CzupaZ Clover Relay","environment":"server","entrypoints":{"main":["czupaz.CloverRelay"]},"depends":{"minecraft":"1.21.11","fabric-api":"*"}}

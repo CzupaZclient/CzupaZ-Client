@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"czupazhud","version":"2.8.3","name":"CzupaZ HUD","mixins":["czupa.mixins.json"],"environment":"*","entrypoints":{"main":["czupaz.CloverRelay"],"client":["czupaz.Modern"]},"depends":{"minecraft":"1.21.11","fabric-api":"*"}}
