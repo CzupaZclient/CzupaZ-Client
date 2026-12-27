@@ -17,7 +17,7 @@ bash setup14
 
 Skrypt pobiera narzędzia i zależności lokalnie do lib, kompiluje mod, testuje interfejs i tworzy proto/hud1.21.11.jar. Do kolejnych kompilacji służy bash package14. W osobnym profilu Fabric z Fabric API umieść jedną kopię moda w mods. Przed wymianą wcześniejszej wersji zrób kopię zapasową.
 
-Launcher wymaga Windows x64, .NET Framework 4.8, kompilatora C# z Visual Studio Build Tools i NSIS 3.11 z obsługą amd64-unicode. Po przygotowaniu JAR uruchom w Developer PowerShell `./installer/build.ps1`. Skrypt zakłada dostępność csc.exe i makensis w PATH. Opcjonalna lokalna ikona to installer/logo.ico. Wynik to installer/CzupaZ-Setup-1.0.0-RC1.exe. Budowanie Windows wymaga osobnego sprawdzenia na tym systemie. Deinstalator znajduje się w ustawieniach aplikacji Windows. Usunięcie programu pozostawia profile gracza.
+Launcher wymaga Windows x64, .NET Framework 4.8, kompilatora C# z Visual Studio Build Tools i NSIS 3.11 z obsługą amd64-unicode. Po przygotowaniu JAR uruchom w Developer PowerShell `./installer/build.ps1`. Skrypt zakłada dostępność csc.exe i makensis w PATH. Opcjonalna lokalna ikona to installer/logo.ico. Wydanie podpisane trafia do installer/CzupaZ-Setup-1.0.0-RC1.exe. Wymagania podpisu opisano poniżej. Budowanie Windows wymaga osobnego sprawdzenia na tym systemie. Deinstalator znajduje się w ustawieniach aplikacji Windows. Usunięcie programu pozostawia profile gracza.
 
 ## Synchronizacja
 
@@ -26,6 +26,10 @@ Testy API działają niezależnie od zasobów gry. Uruchom `node api/test.mjs` w
 Własną usługę wskazuje argument JVM `-Dczupaz.api=https://nazwa.subdomena.workers.dev`. W publicznej kompilacji brak domyślnego operatora. Włącz Auto Sync w ustawieniach garderoby dopiero po zapoznaniu się z [prywatnością](PRIVACY.md).
 
 ## Code signing policy
+
+Skrypt Windows do wydania produkcyjnego wymaga SignTool z Windows SDK i dostępnego w magazynie CurrentUser/My zaufanego certyfikatu podpisywania kodu. Ustaw CZUPAZ_CERT_THUMBPRINT na odcisk certyfikatu, a CZUPAZ_TIMESTAMP_URL na adres HTTPS serwera RFC 3161 wydawcy. Nie przechowuj kluczy w repozytorium. Skrypt podpisuje i sprawdza launcher przed pakowaniem, deinstalator w trakcie kompilacji NSIS i instalator przed nadaniem końcowej nazwy. Ten wariant korzysta z magazynu Windows. Nie jest integracją z SignPath Foundation.
+
+Opcja `./installer/build.ps1 -Development` tworzy niepodpisany plik z końcówką -dev.exe do lokalnych testów kompilacji. Nie publikuj go jako wersji produkcyjnej. Podpisywanie wymaga testu na Windows z rzeczywistym certyfikatem.
 
 Ta wersja nie ma podpisu cyfrowego. Nie uzyskano zatwierdzenia SignPath. Przed wydaniem sprawdzamy pochodzenie składników, wyniki testów i sposób budowania. Klucze, tokeny i pliki profili nie należą do repozytorium. Zgłoszenia błędów powinny zawierać wersję i opis odtworzenia, bez haseł, tokenów ani pełnych dzienników użytkownika.
 

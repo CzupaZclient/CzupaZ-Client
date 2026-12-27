@@ -1,3 +1,4 @@
+param([switch]$Development)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $fx = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
@@ -15,5 +16,21 @@ Copy-Item CzupaZ.exe.config App/
 $names = @('downloads.txt','catalog.txt','libraries.txt','icons.txt','mods.txt','fabricprofile','hud1.21.11.jar','atlas.png','logo.png','orbit.png','mono.png','winter.png')
 foreach($file in $names) { Copy-Item "../proto/$file" App/Dane/ }
 $names | ForEach-Object { 'Delete "$INSTDIR\Dane\' + $_ + '"' } | Set-Content -Encoding ASCII files.nsh
-& makensis /INPUTCHARSET UTF8 wizard.nsi
-if ($LASTEXITCODE) { throw 'Installer build failed' }
+if ($Development) {
+ & makensis /WX /INPUTCHARSET UTF8 wizard.nsi
+ if ($LASTEXITCODE) {throw 'Development installer build failed'}
+ return
+}
+$pending = 'CzupaZ-Setup-1.0.0-RC1.pending.exe'
+$output = 'CzupaZ-Setup-1.0.0-RC1.exe'
+if ((Test-Path $pending) -or (Test-Path $output)) { throw 'Move the previous installer before rebuilding.' }
+& ./sign.ps1 -File App/CzupaZ.exe
+try {
+ & makensis /WX /INPUTCHARSET UTF8 /DPRODUCTION wizard.nsi
+ if ($LASTEXITCODE) {throw 'Installer or uninstaller signing failed'}
+ & ./sign.ps1 -File $pending
+ Move-Item -LiteralPath $pending -Destination $output
+ Get-FileHash -Algorithm SHA256 -LiteralPath $output
+} finally {
+ if (Test-Path $pending) { Remove-Item -LiteralPath $pending }
+}

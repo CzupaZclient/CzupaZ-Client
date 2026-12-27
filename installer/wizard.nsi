@@ -2,7 +2,12 @@ Target amd64-unicode
 !include "MUI2.nsh"
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\CzupaZ100"
 Name "CzupaZ Client 1.0.0"
-OutFile "CzupaZ-Setup-1.0.0-RC1.exe"
+!ifdef PRODUCTION
+ OutFile "CzupaZ-Setup-1.0.0-RC1.pending.exe"
+ !uninstfinalize 'powershell.exe -NoProfile -NonInteractive -File "sign.ps1" -File "%1"' = 0
+!else
+ OutFile "CzupaZ-Setup-1.0.0-RC1-dev.exe"
+!endif
 InstallDir "$LOCALAPPDATA\Programs\CzupaZ-1.0.0"
 RequestExecutionLevel user
 ManifestDPIAware true
