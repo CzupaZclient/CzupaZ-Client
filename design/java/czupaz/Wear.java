@@ -22,6 +22,7 @@ public final class Wear extends class_3887 {
   String p=local?mc.method_1548().method_1676():Badges.outfit(id);
   if(p==null)return;
   Silk silk=local?Vanity.silk:Badges.cloth.computeIfAbsent(id,key->new Silk());
+  silk.gliding=player.method_6128();
   if(!local&&silk.sample!=player.field_6012){
    silk.sample=player.field_6012;var delta=player.method_18798();
    silk.input((float)Math.hypot(delta.field_1352,delta.field_1350),(float)delta.field_1351,player.method_36454(),player.method_24828());

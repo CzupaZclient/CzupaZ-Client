@@ -70,8 +70,8 @@ public class Modern extends Panel implements ClientModInitializer, HudRenderCall
             + " MB");
     if (!client.method_1555()) {
       int x = (int) Math.floor(p.method_23317()), z = (int) Math.floor(p.method_23321());
-      lines.add("XYZ   " + x + "  " + (int) Math.floor(p.method_23318()) + "  " + z);
-      lines.add("Chunk   " + (x >> 4) + "   " + (z >> 4));
+      if(!Frost.streamer)lines.add("XYZ   " + x + "  " + (int) Math.floor(p.method_23318()) + "  " + z);
+      if(!Frost.streamer)lines.add("Chunk   " + (x >> 4) + "   " + (z >> 4));
       lines.add(
           "Kierunek   "
               + new String[] {"S", "SW", "W", "NW", "N", "NE", "E", "SE"}
@@ -106,7 +106,15 @@ public class Modern extends Panel implements ClientModInitializer, HudRenderCall
 
   class_5498 old;
 
+  public static float hurtStrength=1, walkStrength=1;
+  static float strength(String value){
+    return Math.max(0,Math.min(100,Integer.parseInt(value)))/100f;
+  }
   public void onInitializeClient() {
+    try {
+      var camera=java.nio.file.Files.readAllLines(java.nio.file.Path.of("czupaz-camera.txt"));
+      if(camera.size()==2){hurtStrength=strength(camera.get(0));walkStrength=strength(camera.get(1));}
+    } catch (java.io.IOException | NumberFormatException ignored) {}
     self = this;
     Badges.init();
     HudRenderCallback.EVENT.register(this);
@@ -434,7 +442,7 @@ public class Modern extends Panel implements ClientModInitializer, HudRenderCall
       int x =
           w - 135 + (int) (cfg.speed == 0 ? 0 : 135 * Math.max(0, 1 - Math.min(t, 3500 - t) / 250));
       card(x, y, 128, 29, 0xf0181a1f);
-      text(n.nick, x + 6, y + 4, white);
+      text(Frost.streamer?"Gracz":n.nick, x + 6, y + 4, white);
       text(n.on ? "Na liście TAB" : "Poza listą TAB", x + 6, y + 15, muted);
       rect(x + 3, y + 27, (int) (122 * (1 - t / 3500)), 2, n.on ? 0xff4ade80 : 0xffff5555);
       y -= 32;

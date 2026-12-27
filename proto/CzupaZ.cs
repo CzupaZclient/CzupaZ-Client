@@ -15,6 +15,8 @@ using System.Windows.Forms;
 using System.Threading.Tasks;
 using System.Linq;
 
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyInformationalVersion("1.0.0-rc1")]
 class Pack {
  public static string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CzupaZ");
  public static string[] versions={"1.21.11"};
@@ -37,7 +39,7 @@ class Pack {
  var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(n);
  if(stream!=null)return stream;
  return File.OpenRead(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Dane",n));}
- public static string Id(int i){return "CzupaZ-"+versions[i];}
+ public static string Id(int i){return "CzupaZ-"+versions[i]+First.Suffix(i);}
  public static string Dir(int i){return Path.Combine(root,"data","instances",Id(i));}
  public static string Hash(string path,int len){
  using(HashAlgorithm alg=len==40?(HashAlgorithm)SHA1.Create():len==64?(HashAlgorithm)SHA256.Create():SHA512.Create())
@@ -48,11 +50,11 @@ class Pack {
  if(File.Exists(path)&&Hash(path,hash.Length)==hash)return;
  string tmp=path+".part";
  using(var wc=new WebClient()){
- wc.Headers["User-Agent"]="CzupaZClient/2.7.2 (Windows)";
+ wc.Headers["User-Agent"]="CzupaZClient/1.0.0 (Windows)";
  wc.DownloadFile(url,tmp);
  }
  if(Hash(tmp,hash.Length)!=hash){File.Delete(tmp);throw new IOException("Niepoprawna suma kontrolna "+Path.GetFileName(path));}
- if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
+ if(File.Exists(path))File.Replace(tmp,path,path+"."+DateTime.UtcNow.Ticks+".bak");else File.Move(tmp,path);
  }
  public static void Prepare(int i){Directory.CreateDirectory(Mods.Folder(i));}
  public static void Profile(int i,Action<string> report){
@@ -111,7 +113,7 @@ class Mods {
  public static T Parse<T>(Stream stream){return (T)new DataContractJsonSerializer(typeof(T)).ReadObject(stream);}
  public static T Fetch<T>(string route){
  var req=(HttpWebRequest)WebRequest.Create("https://api.modrinth.com/v2/"+route);
- req.UserAgent="CzupaZClient/2.7.2 (Windows)";req.Timeout=20000;req.ReadWriteTimeout=20000;
+ req.UserAgent="CzupaZClient/1.0.0 (Windows)";req.Timeout=20000;req.ReadWriteTimeout=20000;
  using(var r=req.GetResponse())using(var stream=r.GetResponseStream())return Parse<T>(stream);
  }
  public static List<Item> Search(int i,string q){
@@ -242,14 +244,14 @@ partial class Window:Form{
  }
  void DrawWindow(PaintEventArgs e){
  g=e.Graphics;
- if(page==0&&!busy&&!versionsOpen&&banner!=null&&bannerZoom==zoom&&e.ClipRectangle.Left>=px+732*zoom&&e.ClipRectangle.Right<=px+947*zoom&&e.ClipRectangle.Top>=py+100*zoom&&e.ClipRectangle.Bottom<=py+400*zoom){
+ if(page==0&&!hub&&!busy&&!versionsOpen&&banner!=null&&bannerZoom==zoom&&e.ClipRectangle.Left>=px+732*zoom&&e.ClipRectangle.Right<=px+947*zoom&&e.ClipRectangle.Top>=py+100*zoom&&e.ClipRectangle.Bottom<=py+400*zoom){
  var src=e.ClipRectangle;src.Offset(-(int)Math.Round(px+234*zoom),-(int)Math.Round(py+76*zoom));
  g.DrawImage(banner,e.ClipRectangle,src,GraphicsUnit.Pixel);
  g.TranslateTransform(px,py);g.ScaleTransform(zoom,zoom);Actor();return;}
   g.Clear(C(bg));g.TranslateTransform(px,py);g.ScaleTransform(zoom,zoom);g.SmoothingMode=SmoothingMode.AntiAlias;g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;clicks.Clear();if(page==0&&busy){Landing();return;}
  using(var b=new LinearGradientBrush(new Rectangle(0,0,204,650),C(0x151721),C(0x101119),90f))g.FillRectangle(b,0,0,204,650);Line(stroke,203,0,203,650);
- Art(logo,17,18,53,53,14);T("CzupaZ",80,18,118,32,22,white,true);T("CLIENT",81,49,60,17,11,gray,true);
- Box(142,47,38,21,deep,6);T("2.7",142,47,38,21,12,green,true,true);Line(stroke,20,83,182,83);
+ int lift=eco?0:(int)(12*Math.Pow(Math.Max(0,1-seconds*1.6),3)); Art(logo,17,18+lift,53,53,14);T("CzupaZ",80,18,118,32,22,white,true);T("CLIENT",81,49,60,17,11,gray,true);
+ Box(142,47,38,21,deep,6);T("1.0.0",142,47,38,21,12,green,true,true);Line(stroke,20,83,182,83);
  Spotify();T("NAWIGACJA",27,94,130,20,11,gray,true);
  string[] nav={"Start","Mody","Garderoba","Folder gry","Studio","Moduły","Tekstury","Partnerstwa"};
  for(int j=0;j<8;j++){
@@ -289,7 +291,7 @@ partial class Window:Form{
 
  protected override void OnMouseMove(MouseEventArgs e){if(basic)return;
  var old=mouse;mouse=Logical(e.Location);if(painting){PaintCell();return;}
- if(studioDrag!=0){Pick();return;}if(drag){targetTurn+=(mouse.X-lastX)*.016;lastX=mouse.X;}
+ if(studioDrag!=0){Pick();return;}if(drag&&page==0){spin+=(mouse.X-lastX)*.022;lastX=mouse.X;actorWidth=0;Invalidate();return;}if(drag){targetTurn+=(mouse.X-lastX)*.016;lastX=mouse.X;}
  bool any=false,change=false;foreach(var control in clicks){bool over=control.Item1.Contains(mouse);any|=over;change|=over!=control.Item1.Contains(old);}
  var nextCursor=busy?Cursors.WaitCursor:drag||any?Cursors.Hand:Cursors.Default;if(Cursor!=nextCursor)Cursor=nextCursor;if(change)Invalidate();
  }
@@ -299,6 +301,7 @@ partial class Window:Form{
  if(busy){if(download!=null&&new Rectangle(904,587,144,42).Contains(Logical(e.Location))){download.Cancel();status="Anulowanie…";Invalidate();}return;}
  
  mouse=Logical(e.Location);
+ if(page==0&&!hub&&!versionsOpen&&new Rectangle(759,120,176,269).Contains(mouse)){drag=true;lastX=mouse.X;Capture=true;return;}
  if(page==2&&new Rectangle(234,84,350,415).Contains(mouse)){drag=true;lastX=mouse.X;Capture=true;return;}
  var a=clicks.LastOrDefault(x=>x.Item1.Contains(mouse));
  if(a!=null)try{a.Item2();}catch(Exception err){Error(err);}Invalidate();
@@ -306,7 +309,7 @@ partial class Window:Form{
  void Error(Exception err){status=err.Message;Invalidate();}
  void Progress(string s){BeginInvoke(new Action(()=>{status=s;Invalidate();}));}
  void Lock(bool b){busy=b;search.Enabled=!b;Cursor=b?Cursors.WaitCursor:Cursors.Default;Invalidate();}
- void Navigate(int n){if(picking)ClosePicker();
+ void Navigate(int n){if(First.Pure(index)&&(n==1||n==5)){status="Vanilla • wybierz profil Fabric w Centrum.";Invalidate();return;} hub=false;if(picking)ClosePicker();
  
  if(n==5)ReadHud();
  if(n==3){Process.Start("explorer.exe","\""+Path.GetDirectoryName(Mods.Folder(index))+"\"");return;}
@@ -315,7 +318,7 @@ partial class Window:Form{
  if(n!=0)Pack.Prepare(index);if(n==1)local=Mods.Local(index);Invalidate();
  }
  void Version(int n){
- index=n;remote.Clear();Navigate(page);
+ index=n;remote.Clear();Navigate(First.Pure(n)?0:page);
  try{File.WriteAllText(Path.Combine(Pack.root,"version"),n.ToString());}catch(IOException){}catch(UnauthorizedAccessException){}
  }
  async void Search(){
@@ -360,7 +363,7 @@ partial class Window:Form{
  public bool CanRecover{get{return !basic&&!recovering&&!busy&&IsHandleCreated&&!IsDisposed;}}
  bool basic;
  void BasicMode(){
- basic=true;Text="CzupaZ 2.7.2 • Tryb prosty";ClientSize=new Size(525,244);StartPosition=FormStartPosition.CenterScreen;
+ basic=true;Text="CzupaZ 1.0.0 • Tryb prosty";ClientSize=new Size(525,244);StartPosition=FormStartPosition.CenterScreen;
  var list=new ComboBox{Left=22,Top=57,Width=215,DropDownStyle=ComboBoxStyle.DropDownList};
  list.Items.AddRange(Pack.versions);list.SelectedIndex=0;
  list.SelectedIndexChanged+=(s,e)=>index=list.SelectedIndex;
@@ -373,7 +376,7 @@ partial class Window:Form{
  Boot.Note("Tryb prosty otwarty");timer.Start();
  FormClosed+=(s,e)=>timer.Dispose();FormClosing+=(s,e)=>{if(busy){e.Cancel=true;if(download!=null)download.Cancel();}};
  }
- protected override void OnShown(EventArgs e){base.OnShown(e);WindowState=FormWindowState.Normal;CenterToScreen();Activate();}
+ protected override void OnShown(EventArgs e){base.OnShown(e);WindowState=FormWindowState.Normal;CenterToScreen();Activate();if(!basic)LoadCamera();if(!basic&&First.Auto)Updates(false);}
  void ApplyBrandIcon(){
   try{
    using(var data=Assembly.GetExecutingAssembly().GetManifestResourceStream("CzupaZ.ico")){
@@ -390,7 +393,7 @@ partial class Window:Form{
  ApplyBrandIcon();
  if(simple){BasicMode();return;}
  Boot.Note("Grafika");Artwork();
- Text="CzupaZ Client   /   2.7.2";AutoScaleMode=AutoScaleMode.None;var bounds=Screen.PrimaryScreen.WorkingArea;double scale=Math.Min(3,Math.Min(bounds.Width/1210.0,(bounds.Height-42)/720.0));ClientSize=new Size((int)(1080*scale),(int)(650*scale));MinimumSize=new Size(820,525);DoubleBuffered=true;StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.Sizable;MaximizeBox=true;
+ Text="CzupaZ Client   /   1.0.0";AutoScaleMode=AutoScaleMode.None;var bounds=Screen.PrimaryScreen.WorkingArea;double scale=Math.Min(3,Math.Min(bounds.Width/1210.0,(bounds.Height-42)/720.0));ClientSize=new Size((int)(1080*scale),(int)(650*scale));MinimumSize=new Size(820,525);DoubleBuffered=true;StartPosition=FormStartPosition.CenterScreen;FormBorderStyle=FormBorderStyle.Sizable;MaximizeBox=true;
  logo=Image.FromStream(Pack.Resource("mono.png"));
  
  // Do not decode every optional background during startup.
@@ -416,15 +419,15 @@ class Boot {
  try{
  if(string.IsNullOrEmpty(LogPath)){
  string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CzupaZ");
- Directory.CreateDirectory(dir);LogPath=Path.Combine(dir,"start-272.log");}
+ Directory.CreateDirectory(dir);LogPath=Path.Combine(dir,"start-100.log");}
  File.AppendAllText(LogPath,DateTime.Now.ToString("s")+"  "+stage+Environment.NewLine);
  }catch{try{LogPath=Path.Combine(Path.GetTempPath(),"CzupaZ-233.log");File.AppendAllText(LogPath,stage+Environment.NewLine);}catch{LogPath=null;}}}
  static void Fail(Exception ex){
  Note(ex.ToString());
- MessageBox.Show(ex.Message+Environment.NewLine+(LogPath??"Zapis dziennika niedostępny.")+Environment.NewLine+"Tryb prosty otworzysz przytrzymując Shift przy starcie.","CzupaZ 2.7.2");
+ MessageBox.Show(ex.Message+Environment.NewLine+(LogPath??"Zapis dziennika niedostępny.")+Environment.NewLine+"Tryb prosty otworzysz przytrzymując Shift przy starcie.","CzupaZ 1.0.0");
  Environment.ExitCode=1;}
  [STAThread] static void Main(){
- Note("Start 2.7.2"); AppDomain.CurrentDomain.UnhandledException+=(sender,e)=>Note("Unhandled "+e.ExceptionObject);
+ Note("Start 1.0.0"); AppDomain.CurrentDomain.UnhandledException+=(sender,e)=>Note("Unhandled "+e.ExceptionObject);
  try{RunApp();}catch(Exception ex){Fail(ex);}}
  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
  static void RunApp(){

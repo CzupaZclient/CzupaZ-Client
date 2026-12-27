@@ -2,3 +2,4 @@ set -eu
 mkdir -p classes14
 cp=$(find -L lib -name '*.jar' | grep -vE 'client.jar|ecj.jar|remap.jar'|paste -sd:)
 java -jar lib/ecj.jar -21 -proc:none -nowarn -encoding UTF-8 -classpath "$cp" -d classes14 design/java/czupaz/*.java
+java -Djava.awt.headless=true -cp classes14 czupaz.Prints design/assets/czupazhud/textures

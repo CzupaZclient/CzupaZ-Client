@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 
 public abstract class Frost {
+ static final boolean streamer=Files.isRegularFile(Paths.get("czupaz-streamer.on"));
  static final Path FILE=Paths.get("config","czupaz","menu.properties");
  static final Properties cfg=new Properties();
  static final String extra="ĄĆĘŁŃÓŚŹŻąćęłńóśźż•—…";
@@ -182,7 +183,7 @@ public abstract class Frost {
    if(hasPacks)row(19,top+(low?210:280),"Paczki zasobów",1);
    button(14,6,cx-83,top+((low?210:280)+(hasPacks?70:0)),"Wróć",15,null);
   }else if(page==3){
-   String[] lines={"CzupaZ Client  2.8.3",primary()?"155 darmowych kosmetyków":"150 darmowych kosmetyków","Fizyka materiału i zestawy","Osobny strój dla każdego nicku"};
+   String[] lines={"CzupaZ Client  1.0.0-rc1",primary()?"155 darmowych kosmetyków":"150 darmowych kosmetyków","Fizyka materiału i zestawy","Osobny strój dla każdego nicku"};
    for(int i=0;i<4;i++){glass(0,cx-220,top+i*62,440,60,alpha);text(lines[i],cx,top+30+i*62,19,400,alpha);}
    button(14,6,cx-83,top+264,"Wróć",15,null);
   }else if(page==5){
@@ -196,12 +197,12 @@ public abstract class Frost {
    button(14,6,cx-83,top+325,"Wróć",15,null);
   }
   button(7,3,w-310,28,"",-1,"Konto gracza");
-  head(w-293,41,34);text(player,w-204,58,18,134,alpha);sprite(43,w-127,52,12,12,alpha);sprite(40,w-82,48,20,20,alpha);
+  if(!streamer)head(w-293,41,34);text(streamer?"Gracz":player,w-204,58,18,134,alpha);sprite(43,w-127,52,12,12,alpha);sprite(40,w-82,48,20,20,alpha);
   if(page==1){
    button(18,3,w-310,98,"Podgląd 3D",6,null);
    if(accounts)button(20,3,w-310,166,"Zmień konto",3,null);
   }
-  text("CzupaZ Client   2.8.3",144,h-64,18,222,alpha);
+  text("CzupaZ Client   1.0.0-rc1",144,h-64,18,222,alpha);
   text("Minecraft "+version,144,h-36,16,232,(int)(alpha*.78));
   int right=w-82;
   for(int i:footer){

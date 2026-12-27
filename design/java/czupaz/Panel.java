@@ -578,6 +578,7 @@ public abstract class Panel {
           || n >= 102
           || (n >= 93 && n <= 96)) continue;
       int col = color(n);
+      if (Frost.streamer && (n==2||n==11||n==29||n==30||n==51||n==59||n==60||n==66||n==71||n==72||n==80||n==83)) continue;
       String s = values[n];
       if (s == null && editing) s = names[n];
       boolean keys = n == 3 || n == 47 || n == 48;

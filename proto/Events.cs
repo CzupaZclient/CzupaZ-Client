@@ -17,7 +17,7 @@ partial class Window {
    if(eventsView==null||eventsView.IsDisposed||start||eventsView.Root!=root){
     if(eventsView!=null)eventsView.Dispose();
     eventsView=new GameEvents(root,Pack.versions[i],start);
-    eventsView.Icon=Icon;
+    eventsView.Icon=Icon;eventsView.RepairAction=()=>{if(root==Game.Home(index))Repair();else MessageBox.Show("Wybierz profil z tej sesji.");};
    }
    if(!eventsView.Visible)eventsView.Show();eventsView.RefreshView();
    eventsView.WindowState=FormWindowState.Normal;eventsView.Activate();
@@ -41,13 +41,14 @@ class GameEvents:Form {
  Decoder decoder=Encoding.UTF8.GetDecoder();
  readonly byte[] bytes=new byte[65536];
  readonly char[] chars=new char[65540];
+ public Action RepairAction;
  public GameEvents(string root,string v,bool fresh){
   Root=root;log=Path.Combine(root,"logs","latest.log");
   waiting=fresh;initial=File.GetLastWriteTimeUtc(log);
   reportTime=fresh?DateTime.UtcNow:DateTime.MinValue;
   Text="CzupaZ   /   Konsola zdarzeń   •   "+v;StartPosition=FormStartPosition.CenterScreen;
   BackColor=Color.FromArgb(17,18,24);ForeColor=Color.White;
-  Font=new Font("Segoe UI",10);ClientSize=new Size(850,510);MinimumSize=new Size(740,420);
+  Font=new Font("Segoe UI",10);ClientSize=new Size(850,510);MinimumSize=new Size(830,420);
   var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=58,Padding=new Padding(9,8,0,0),BackColor=Color.FromArgb(27,29,39)};
   var analyze=ButtonFor("Crash Analyzer",156);analyze.BackColor=Color.FromArgb(105,69,199);
   analyze.Click+=(s,e)=>Analyze();
@@ -59,7 +60,7 @@ class GameEvents:Form {
   folder.Click+=(s,e)=>{try{if(Directory.Exists(Root))System.Diagnostics.Process.Start("explorer.exe","\""+Root+"\"");else detail.Text="Najpierw przygotuj profil."; }catch(Exception ex){detail.Text=ex.Message;}};
   var copy=ButtonFor("Kopiuj diagnozę",160);
   copy.Click+=(s,e)=>{try{if(detail.Text.Length>0)Clipboard.SetText(detail.Text);}catch{state.Text="Schowek jest zajęty.";}};
-  bar.Controls.AddRange(new Control[]{analyze,filter,pause,folder,copy});
+  var fix=ButtonFor("Napraw",92);fix.Click+=(s,e)=>{if(RepairAction!=null)RepairAction();};bar.Controls.AddRange(new Control[]{analyze,fix,filter,pause,folder,copy});
   state.Dock=DockStyle.Bottom;state.Height=34;state.TextAlign=ContentAlignment.MiddleLeft;state.ForeColor=Color.FromArgb(104,231,173);
   foreach(var t in new[]{output,detail}){
    t.Multiline=true;t.ReadOnly=true;t.BorderStyle=BorderStyle.None;t.ScrollBars=ScrollBars.Vertical;

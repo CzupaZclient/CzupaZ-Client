@@ -5,3 +5,5 @@ dir=$(mktemp -d)
 (cd "$dir" && java -Djava.awt.headless=true -ea -cp "$OLDPWD/classes14:$OLDPWD/design:$OLDPWD/tests:$OLDPWD/lib/*" czupaz.Preview)
 cp "$dir/menu.png" menu.png
 java -Djava.awt.headless=true -ea -cp "classes14:tests:lib/mc.jar" czupaz.ArtTest
+java -jar lib/ecj.jar -21 -proc:none -classpath classes14 -d tests tests/Chain27.java tests/Cape272.java
+(cd "$dir" && for test in Chain27 Cape272;do java -Djava.awt.headless=true -ea -cp "$OLDPWD/classes14:$OLDPWD/design:$OLDPWD/tests:$OLDPWD/lib/*" czupaz.$test;done)

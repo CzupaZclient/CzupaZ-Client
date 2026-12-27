@@ -124,6 +124,46 @@ abstract class AimHook {
 
 @Mixin(value = class_757.class, remap = false)
 abstract class ZoomHook {
+  @org.spongepowered.asm.mixin.Unique private org.joml.Matrix4f czhurtPosition;
+  @org.spongepowered.asm.mixin.Unique private org.joml.Matrix3f czhurtNormal;
+  @Inject(method="method_3198",at=@At("HEAD"),cancellable=true,remap=false)
+  private void czhurtStart(class_4587 stack,float delta,CallbackInfo ci){
+    if(Modern.hurtStrength==0){ci.cancel();return;}
+    if(Modern.hurtStrength==1)return;
+    if(czhurtPosition==null){czhurtPosition=new org.joml.Matrix4f();czhurtNormal=new org.joml.Matrix3f();}
+    var entry=stack.method_23760();
+    czhurtPosition.set(entry.method_23761());
+    czhurtNormal.set(entry.method_23762());
+  }
+  @Inject(method="method_3198",at=@At("RETURN"),remap=false)
+  private void czhurtEnd(class_4587 stack,float delta,CallbackInfo ci){
+    float factor=Modern.hurtStrength;
+    if(factor<=0||factor>=1||czhurtPosition==null)return;
+    var entry=stack.method_23760();
+    entry.method_23761().lerp(czhurtPosition,1-factor);
+    entry.method_23762().lerp(czhurtNormal,1-factor);
+  }
+
+  @org.spongepowered.asm.mixin.Unique private org.joml.Matrix4f czwalkPosition;
+  @org.spongepowered.asm.mixin.Unique private org.joml.Matrix3f czwalkNormal;
+  @Inject(method="method_3186",at=@At("HEAD"),cancellable=true,remap=false)
+  private void czwalkStart(class_4587 stack,float delta,CallbackInfo ci){
+    if(Modern.walkStrength==0){ci.cancel();return;}
+    if(Modern.walkStrength==1)return;
+    if(czwalkPosition==null){czwalkPosition=new org.joml.Matrix4f();czwalkNormal=new org.joml.Matrix3f();}
+    var entry=stack.method_23760();
+    czwalkPosition.set(entry.method_23761());
+    czwalkNormal.set(entry.method_23762());
+  }
+  @Inject(method="method_3186",at=@At("RETURN"),remap=false)
+  private void czwalkEnd(class_4587 stack,float delta,CallbackInfo ci){
+    float factor=Modern.walkStrength;
+    if(factor<=0||factor>=1||czwalkPosition==null)return;
+    var entry=stack.method_23760();
+    entry.method_23761().lerp(czwalkPosition,1-factor);
+    entry.method_23762().lerp(czwalkNormal,1-factor);
+  }
+
   @Inject(method = "method_3196", at = @At("RETURN"), cancellable = true, remap = false)
   private void czZoom(
       org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Float> ci) {

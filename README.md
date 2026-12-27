@@ -1,10 +1,10 @@
 # CzupaZ Client
 
-Kod launchera Windows, modułu HUD 2.8.3 dla Minecraft Java 1.21.11 Fabric i opcjonalnego API strojów. Launcher korzysta z Prism Portable do uruchamiania gry. Mod dodaje m.in. edytor HUD, menu pod prawym Shiftem, podgląd skórek i garderobę. Projekt jest niezależny od Mojang i Microsoft.
+Kod launchera Windows, modułu HUD 1.0.0-rc1 dla Minecraft Java 1.21.11 Fabric i opcjonalnego API strojów. Launcher korzysta z Prism Portable do uruchamiania gry. Mod dodaje m.in. edytor HUD, menu pod prawym Shiftem, podgląd skórek i garderobę. Projekt jest niezależny od Mojang i Microsoft.
 
 ## Zakres
 
-Ta wersja źródłowa obsługuje profil 1.21.11. Pozostałe profile z historycznego wydania korzystały z wcześniej zbudowanych modów. Ich plików wykonywalnych nie publikujemy. Repozytorium nie zawiera gry, bibliotek, kont, ikon aplikacji ani paczki graficznej. Do pełnego odtworzenia widoku potrzebna jest lokalna kopia zasobów CzupaZ Portable 2.8.3. To ograniczenie dotyczy także testu podglądu.
+Ta wersja źródłowa obsługuje profil 1.21.11. Pozostałe profile z historycznego wydania korzystały z wcześniej zbudowanych modów. Ich plików wykonywalnych nie publikujemy. Repozytorium nie zawiera gry, bibliotek, kont, ikon aplikacji ani paczki graficznej. Do pełnego odtworzenia widoku potrzebna jest lokalna kopia zasobów CzupaZ Portable 2.8.3 lub folder instalacji RC1. To ograniczenie dotyczy także testu podglądu.
 
 ## Budowanie
 
@@ -17,7 +17,7 @@ bash setup14
 
 Skrypt pobiera narzędzia i zależności lokalnie do lib, kompiluje mod, testuje interfejs i tworzy proto/hud1.21.11.jar. Do kolejnych kompilacji służy bash package14. W osobnym profilu Fabric z Fabric API umieść jedną kopię moda w mods. Przed wymianą wcześniejszej wersji zrób kopię zapasową.
 
-Launcher wymaga Windows x64, .NET Framework 4.8, kompilatora C# z Visual Studio Build Tools i NSIS 3.11 z obsługą amd64-unicode. Po przygotowaniu JAR uruchom w Developer PowerShell `./installer/build.ps1`. Skrypt zakłada dostępność csc.exe i makensis w PATH. Opcjonalna lokalna ikona to installer/logo.ico. Wynik to installer/CzupaZ-Setup.exe. Budowanie Windows wymaga osobnego sprawdzenia na tym systemie. Deinstalator znajduje się w ustawieniach aplikacji Windows. Usunięcie programu pozostawia profile gracza.
+Launcher wymaga Windows x64, .NET Framework 4.8, kompilatora C# z Visual Studio Build Tools i NSIS 3.11 z obsługą amd64-unicode. Po przygotowaniu JAR uruchom w Developer PowerShell `./installer/build.ps1`. Skrypt zakłada dostępność csc.exe i makensis w PATH. Opcjonalna lokalna ikona to installer/logo.ico. Wynik to installer/CzupaZ-Setup-1.0.0-RC1.exe. Budowanie Windows wymaga osobnego sprawdzenia na tym systemie. Deinstalator znajduje się w ustawieniach aplikacji Windows. Usunięcie programu pozostawia profile gracza.
 
 ## Synchronizacja
 

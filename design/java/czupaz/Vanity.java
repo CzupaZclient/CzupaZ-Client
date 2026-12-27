@@ -5,7 +5,7 @@ public final class Vanity {
  static final String[] groups={"Peleryny","Głowa","Plecy","Pety","Efekty"};
  static final String[][] designs={
  "Zorza|Zaćmienie|Szachownica|CzupaZ Galaxy|Inferno|Thunderstorm|Black Hole|Sakura|Ocean|Dark Angel|Cyberpunk|Dragon|Aurora|Samurai|Glitch|CzupaZ Exclusive|RGB|Kometa|Północ|Kaskada".split("[|]"),
- "Żabka|CzupaZ Crown|Mikołaj|Anielskie halo|Rogi|Kocie uszy|Słuchawki|Okulary|Czarodziej|Ninja|Samuraj|Mały smok".split("[|]"),
+ "Żabka|CzupaZ Crown|Mikołaj|Anielskie halo|Rogi|Kocie uszy|Słuchawki|Okulary|Czarodziej|Bandana Ninja|Samuraj|Mały smok".split("[|]"),
  "Anielskie|Smocze|Kryształowe|Mechaniczne|Plecak|Katana|Dwie katany|Kołczan|Gitara|Jetpack".split("[|]"),
  "Smoczek|Duszek|Latający kot|Feniks|Nietoperz|Galaretka|Kostka C|Sowa".split("[|]"),
  "CzupaZ Shadow|CzupaZ Soul|CzupaZ Glitch|CzupaZ Orbit|Świetliki|Ślad|Skok|Lądowanie|Aura|Spirala".split("[|]")};
@@ -17,9 +17,9 @@ public final class Vanity {
  static void event(int index,int ms){until[index]=System.nanoTime()+ms*1000000L;}
  static int type(int id){if(id>=150)return id-140;int g=group(id);return (id-start[g])%designs[g].length;}
  static int variant(int id){if(id>=150)return 0;int g=group(id);return (id-start[g])/designs[g].length;}
- static String name(int id){if(id>=150)return events[id-150];return designs[group(id)][type(id)]+(variant(id)==1?" • Frost":variant(id)==2?" • Rose":"");}
- static int tier(int id){return (type(id)+variant(id)*2)%5;}
- static int rgb(int id){if(id==43)return 0xffd965;return variant(id)==1?0x46c9ff:variant(id)==2?0xff648c:base[type(id)];}
+ static String name(int id){if(id==38)return "First Release";if(id>=150)return events[id-150];return designs[group(id)][type(id)]+(variant(id)==1?" • Frost":variant(id)==2?" • Rose":"");}
+ static int tier(int id){if(id==38)return 4;return (type(id)+variant(id)*2)%5;}
+ static int rgb(int id){if(id==38)return 0x54f5be;if(id==43)return 0xffd965;return variant(id)==1?0x46c9ff:variant(id)==2?0xff648c:base[type(id)];}
  static String key(String p){return "closet."+p.toLowerCase(Locale.ROOT);}
  static String get(String p){
   if(p.length()==11&&p.charAt(0)=='@')return p.substring(1);
@@ -96,7 +96,10 @@ public final class Vanity {
    case 6:b.draw(0,-8.8f,0,10,1,2,k);for(int n:sides){b.draw(n*5,-6,0,1,6,2,k);b.draw(n*5,-4,0,2,4,4,c);b.draw(n*6,-4,0,.4f,2,2,d);}break;
    case 7:b.draw(0,-4,-4.8f,10,.5f,1,c);for(int n:sides){b.draw(n*2.4f,-3.6f,-5,3.8f,2,1,k);b.draw(n*2.4f,-4,-5.55f,2,.4f,.1f,c);}break;
    case 8:b.draw(0,-8,0,14,.8f,14,d);for(int j=0;j<6;j++)b.draw(j*.45f,-9-j,0,8-j,1.1f,8-j,j==1?0xffc745:c);break;
-   case 9:b.draw(0,-6,0,9.5f,2,9.5f,c);for(int j=0;j<5;j++)b.draw(3+f*j,-6+j,5+j,1.6f,1.2f,1.2f,d);break;
+   case 9:b.draw(0,-6,0,9.5f,2,9.5f,c);for(int n:sides)for(int j=0;j<9;j++){
+     float u=j/8f;
+     b.draw(2+n*u*1.6f+sin(t*3-u*3)*u,-6+j*(n==1?.68f:.42f)+u*sin(t*4-u*4)*.68f,5+u*5,1.4f,1.05f,1,j==7?w:tone(c,.7f+.25f*sin(t*2-u*3)));
+    }break;
    case 10:b.draw(0,-1.7f,-4.6f,8.5f,3,1,k);for(int n:sides){b.draw(3*n,-2,-5.5f,2,3,1,c);b.draw(n,-2,-5.5f,.5f,2,1,w);}break;
    case 11:b.draw(0,-10,0,5,4,5,c);b.draw(0,-9,-3,3,2,3,d);for(int n:sides){b.draw(n,-10,-2.6f,.7f,.7f,.5f,w);b.draw(2*n,-12,1,1,2,1,w);b.draw(n*4,-10+f,0,3,1,4,c);}break;
    }

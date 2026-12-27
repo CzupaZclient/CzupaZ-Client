@@ -15,7 +15,30 @@ public class Prints {
   g.fillRect(0,0,256,128);Random r=new Random(31+i);
   int tick=(int)(t*30);
   for(int j=0;j<90;j++){g.setColor(new Color(255,255,255,75+(int)(70*Math.sin(j+t*3))));g.fillRect(r.nextInt(160),r.nextInt(128),2,1);}
-  if(i==3||i==6||i==17){
+  if(id==38){
+   g.setStroke(new BasicStroke(1.5f));
+   for(int layer=0;layer<4;layer++){
+    g.setColor(new Color(rgb&0xffffff|(60+layer*35)<<24,true));
+    for(int x=0;x<160;x+=2){
+     double a=x*.055+t+layer*.51;
+     int h=(int)(92+layer*6+Math.sin(a)*8+Math.cos(a*2-t)*3);
+     g.drawLine(x,h,x+1,h+1);
+    }
+   }
+   g.translate(80,54);g.scale(1.85,1);
+   for(int j=0;j<4;j++){
+    g.rotate(Math.PI/2);
+    g.setColor(new Color(Vanity.light(rgb,.16f+.15f*(float)Math.sin(t+j))));
+    g.fillRoundRect(1,1,25,25,17,17);
+   }
+   g.setStroke(new BasicStroke(6,BasicStroke.CAP_ROUND,BasicStroke.JOIN_ROUND));
+   g.setColor(new Color(0x07192b));g.drawArc(-14,-14,28,28,45,270);
+   g.setColor(Color.WHITE);
+   for(int j=0;j<8;j++){
+    double a=t+Math.PI*j/4;g.fillOval((int)(37*Math.cos(a))-1,(int)(37*Math.sin(a))-1,3,3);
+   }
+   g.scale(1/1.85,1);g.translate(-80,-54);
+  }else if(i==3||i==6||i==17){
    for(int j=0;j<900;j++){
     double a=j*2.094+j*.005+t,rad=j*.09;int x=80+(int)(Math.cos(a)*rad)+r.nextInt(15)-7,y=62+(int)(Math.sin(a)*rad*.64)-x/5+16+r.nextInt(12);
     g.setColor(j%4==0?new Color(255,255,255,175):new Color(rgb&0xffffff|0x80000000,true));g.fillOval(x,y,j%6+1,2);

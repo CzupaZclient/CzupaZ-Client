@@ -31,14 +31,15 @@ class Bridge {
  Directory.Move(stage,dir);
  }finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
  }
- public static void Install(Action<string> report,CancellationToken cancel){
+ public static void Install(Action<string> report,CancellationToken cancel,bool repair=false){
  Directory.CreateDirectory(Data);
  if(!Installed){
+ if(repair&&Directory.Exists(Folder))Directory.Move(Folder,Folder+"."+DateTime.UtcNow.Ticks+".bak");
  if(Directory.Exists(Folder))throw new IOException("Niepełny folder Prism. Zmień jego nazwę w %LOCALAPPDATA%\\CzupaZ i ponów próbę.");
  string zip=Path.Combine(Pack.root,"prism-12.zip"),part=zip+".part";
  if(!File.Exists(zip)||Pack.Hash(zip,64)!=sha){
  report("Pobieranie Prism Portable z GitHub…");
- var req=(HttpWebRequest)WebRequest.Create(release);req.UserAgent="CzupaZClient/1.4.0";req.Timeout=30000;req.ReadWriteTimeout=30000;
+ var req=(HttpWebRequest)WebRequest.Create(release);req.UserAgent="CzupaZClient/1.0.0";req.Timeout=30000;req.ReadWriteTimeout=30000;
  using(var response=req.GetResponse())using(var s=response.GetResponseStream())using(var file=File.Create(part)){
  var buf=new byte[81920];int n;long total=0,last=0;
  while((n=s.Read(buf,0,buf.Length))>0){
@@ -59,8 +60,9 @@ class Bridge {
  string cfg=Path.Combine(dir,"instance.cfg"),meta=Path.Combine(dir,"mmc-pack.json");
  string intermediate=Pack.Fabric(i)?"{\"uid\":\"net.fabricmc.intermediary\",\"version\":\""+v+"\"},":"";
  string loader=Pack.Fabric(i)?"net.fabricmc.fabric-loader":"net.minecraftforge";
+ if(First.Pure(i)&&!File.Exists(meta)) File.WriteAllText(meta,"{\"formatVersion\":1,\"components\":[{\"uid\":\"net.minecraft\",\"version\":\""+v+"\"}]}");
  if(!File.Exists(meta))File.WriteAllText(meta,"{\"formatVersion\":1,\"components\":[{\"uid\":\"net.minecraft\",\"version\":\""+v+"\"},"+intermediate+"{\"uid\":\""+loader+"\",\"version\":\""+Pack.loaders[i]+"\"}]}");
- if(!File.Exists(cfg))File.WriteAllText(cfg,"[General]\nInstanceType=OneSix\nname=CzupaZ "+v+"\nOverrideMemory=true\nMinMemAlloc=512\nMaxMemAlloc="+(Pack.Fabric(i)?4096:2048)+"\n");
+ if(!File.Exists(cfg))File.WriteAllText(cfg,"[General]\nInstanceType=OneSix\nname=CzupaZ "+v+" "+First.Label(i)+"\nOverrideMemory=true\nMinMemAlloc=512\nMaxMemAlloc="+First.Memory(i)+"\n");
  }
  public static ProcessStartInfo Command(int i){
  string args="-d \""+Data+"\""+" --launch "+Pack.Id(i);
@@ -71,7 +73,7 @@ partial class Window {
  bool active{get{return running!=null&&!running.HasExited;}}
  System.Threading.CancellationTokenSource download;
  Process running;
- async void Run(bool launch){
+ async void Run(bool launch,string server=null,bool repair=false){
  if(busy)return;
  if(active){status="Trwa sesja. Zamknij grę lub ustawienia Prism przed kolejnym startem.";Invalidate();return;}
  download=new CancellationTokenSource();var ct=download.Token;
@@ -79,20 +81,24 @@ partial class Window {
  try{
  await Task.Run(()=>{
  if(index==7)try{Pack.RequireLatest(Progress);}catch(IOException ex){Boot.Note("IAS: "+ex.Message);Progress("IAS niedostępny • używam konta Prism");}
- Bridge.Install(Progress,ct);ct.ThrowIfCancellationRequested();
+ Bridge.Install(Progress,ct,repair);ct.ThrowIfCancellationRequested();
 
- if(!launch){Game.Setup(index,Progress,ct);return;}
+ if(First.Pure(index))return;
+ First.Seed(index);
+ if(repair)First.Recover(index);
+ if(!launch&&!repair){Game.Setup(index,Progress,ct);First.Check(index);return;}
  Game.Hud(index);
- if(index==0&&File.Exists(Path.Combine(Mods.Folder(index),"fabric-api-0.141.7+1.21.11.jar.disabled"))&&File.Exists(Path.Combine(Mods.Folder(index),"CzupaZ-HUD-2.7.2.jar")))throw new Exception("Włącz Fabric API w Moje mody, aby uruchomić HUD.");
+ if(index==0&&File.Exists(Path.Combine(Mods.Folder(index),"fabric-api-0.141.7+1.21.11.jar.disabled"))&&File.Exists(Path.Combine(Mods.Folder(index),"CzupaZ-HUD-1.0.0-rc1.jar")))throw new Exception("Włącz Fabric API w Moje mody, aby uruchomić HUD.");
  Pack.Profile(index,t=>{ct.ThrowIfCancellationRequested();Progress(t);});
+ First.Check(index);
  });ct.ThrowIfCancellationRequested();
  local=Mods.Local(index);
- if(!launch){status=index>=3?"Mody gotowe. Graj pobierze grę i środowisko Java.":"Pliki przygotowane. Kliknij Graj, aby uruchomić profil.";return;}
- Boot.Note("Start Prism");WriteTheme();OpenEvents(true);running=Process.Start(Bridge.Command(index));
+ if(!launch){status=repair?"Naprawa zakończona • pliki profilu sprawdzone.":First.Pure(index)?"Profil Vanilla gotowy.":index>=3?"Mody gotowe. Graj pobierze grę i środowisko Java.":"Pliki przygotowane. Kliknij Graj, aby uruchomić profil.";return;}
+ Boot.Note("Start Prism");if(!First.Pure(index))WriteTheme();OpenEvents(true);var cmd=Bridge.Command(index);if(server!=null)cmd.Arguments+=" --server "+First.Host(server);running=Process.Start(cmd);var started=DateTime.UtcNow;var profile=Pack.Id(index);
  status="Start Minecraft "+version+"   /   Prism wymaga konta Microsoft z Minecraft Java.";
  running.Exited+=(sender,e)=>{
  if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(()=>{
- if(sender!=running)return;Boot.Note("Kod Prism "+((Process)sender).ExitCode);
+ First.Record(started,profile,((Process)sender).ExitCode);if(sender!=running)return;Boot.Note("Kod Prism "+((Process)sender).ExitCode);
  if(eventsView!=null&&!eventsView.IsDisposed)eventsView.Ended(running.ExitCode);
  status=((Process)sender).ExitCode!=0?"Błąd startu. Sprawdź konto i logi Prism.":"Proces startowy zakończony.";
  Invalidate();

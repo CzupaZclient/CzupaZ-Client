@@ -110,12 +110,12 @@ partial class Window {
  fades[key]=v;if(v>0&&v<1)easing=true;return v;
  }
  void Animate(double dt){
- seconds+=dt;if(WindowState==FormWindowState.Minimized||(!ContainsFocus&&Environment.OSVersion.Platform==PlatformID.Win32NT))return;
+ seconds+=dt;if(!eco&&seconds<.7)Invalidate();if(WindowState==FormWindowState.Minimized||(!ContainsFocus&&Environment.OSVersion.Platform==PlatformID.Win32NT))return;
  if((page==0||page==2)&&seconds>=nextRead){nextRead=seconds+5;RefreshPlayer();}
  look+=(-.4+.34*Math.Min(1,Math.Max(-1,(mouse.X-650)/420.0))-look)*(1-Math.Exp(-dt*5));
  if(easing||transition>0){transition=Math.Max(0,transition-dt*3.6);easing=false;Invalidate();}
  else if(page==0&&busy){if(seconds-frame>=.05){frame=seconds;Invalidate(new Rectangle((int)(px+434*zoom),(int)(py+364*zoom),(int)(213*zoom),(int)(9*zoom)));}}
- else if(page==0&&!eco&&!versionsOpen&&!active&&seconds-frame>=.019){frame=seconds;Invalidate(new Rectangle((int)(px+752*zoom),(int)(py+117*zoom),(int)(176*zoom),(int)(276*zoom)));}
+ else if(page==0&&!hub&&!eco&&!versionsOpen&&!active&&seconds-frame>=.019){frame=seconds;Invalidate(new Rectangle((int)(px+752*zoom),(int)(py+117*zoom),(int)(176*zoom),(int)(276*zoom)));}
  }
  Bitmap heroCache;float heroZoom;int heroIndex=-1;
  void DrawSky(int accent){

@@ -559,7 +559,7 @@ class Desk {
     box(194, 0, 17, H, 0, panel);
     if (logo != null) g.drawImage(logo, 22, 23, 35, 35, null);
     txt("CzupaZ", 69, 45, 21, white, true);
-    txt("2.7", 151, 44, 12, accent, true);
+    txt("1.0.0", 151, 44, 12, accent, true);
     int total = 0;
     for (int z = 0; z < p.opts.length; z++) if (Panel.module(z) && p.opts[z] > 0) total++;
     box(16, H - 119, 178, 28, 8, tile);

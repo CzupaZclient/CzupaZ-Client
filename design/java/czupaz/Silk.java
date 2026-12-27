@@ -2,7 +2,7 @@ package czupaz;
 // Fixed-step articulated chain. Angles are integrated rather than positions so the
 // length of each link stays exactly one pixel, including between simulation ticks.
 final class Silk {
- boolean preview;int sample=-1;
+ boolean gliding,preview;int sample=-1;
  final float[] a=new float[16],v=new float[16],prev=new float[16],side=new float[16],before=new float[16],sv=new float[16];
  float speed,up,turn,yaw,landing,lift,clock,kick,lean,wind;boolean ground=true,init;double carry;long last;
  static float clamp(float x,float min,float max){return Math.max(min,Math.min(x,max));}
@@ -17,8 +17,8 @@ final class Silk {
  void step(boolean sprint,boolean crouch){
   clock+=1/120f;
   float air=ground?0:Math.max(0,-up)*1.25f;
-  float travel=sprint?Math.max(.7f,speed):speed*.58f;
-  float goal=clamp(.15f+travel*.94f+air+kick-landing,.08f,1.42f);
+  float travel=gliding?1:sprint?Math.max(.7f,speed):speed*.58f;
+  float goal=gliding?1.27f+.055f*Vanity.sin(clock*5):clamp(.15f+travel*.94f+air+kick-landing,.08f,1.42f);
   lift+=(goal-lift)*.055f;lean+=((crouch?.55f:0)-lean)*.114f;
   wind+=(turn-wind)*.09f;landing*=.953f;kick*=.974f;
   System.arraycopy(a,0,prev,0,16);System.arraycopy(side,0,before,0,16);

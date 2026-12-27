@@ -1,25 +1,25 @@
 Target amd64-unicode
 !include "MUI2.nsh"
-!define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\CzupaZ283"
-Name "CzupaZ Client 2.8.3"
-OutFile "CzupaZ-Setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\CzupaZ-2.8.3"
+!define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\CzupaZ100"
+Name "CzupaZ Client 1.0.0"
+OutFile "CzupaZ-Setup-1.0.0-RC1.exe"
+InstallDir "$LOCALAPPDATA\Programs\CzupaZ-1.0.0"
 RequestExecutionLevel user
 ManifestDPIAware true
 CRCCheck force
 ShowInstDetails show
-VIProductVersion "2.8.3.0"
+VIProductVersion "1.0.0.0"
 VIAddVersionKey "ProductName" "CzupaZ Client"
 VIAddVersionKey "FileDescription" "Instalator CzupaZ Client x64"
-VIAddVersionKey "FileVersion" "2.8.3"
+VIAddVersionKey "FileVersion" "1.0.0"
 VIAddVersionKey "LegalCopyright" "CzupaZ Client"
 Var LogName
 !if /FileExists "logo.ico"
 !define MUI_ICON "logo.ico"
 !define MUI_UNICON "logo.ico"
 !endif
-!define MUI_WELCOMEPAGE_TITLE "CzupaZ Client 2.8.3"
-!define MUI_WELCOMEPAGE_TEXT "Zamknij grę i launcher. Pakiet zawiera launcher 2.7.2 i HUD 2.8.3 dla Fabric 1.21.11. Instalator zapisze program w folderze $INSTDIR i doda skróty w menu Start. Przed aktualizacją istniejącego HUD instalator poprosi o zgodę.$\r$\n$\r$\nGra korzysta z Prism Portable. Pierwsze uruchomienie wymaga połączenia z internetem."
+!define MUI_WELCOMEPAGE_TITLE "CzupaZ Client 1.0.0"
+!define MUI_WELCOMEPAGE_TEXT "Zamknij grę i launcher. Pakiet zawiera launcher 1.0.0 i HUD 1.0.0 dla Fabric 1.21.11. Instalator zapisze program w folderze $INSTDIR i doda skróty w menu Start. First Release RC1. Przy starcie profilu launcher zachowa kopię rozpoznanego starszego HUD.$\r$\n$\r$\nGra korzysta z Prism Portable. Pierwsze uruchomienie wymaga połączenia z internetem."
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckRuntime
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
@@ -27,7 +27,7 @@ Var LogName
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION Launch
 !define MUI_FINISHPAGE_RUN_TEXT "Otwórz CzupaZ Client"
-!define MUI_FINISHPAGE_TEXT "Aby udostępniać strój, włącz Auto Sync w ustawieniach garderoby. Jeśli launcher się nie otworzy, wybierz CzupaZ 2.8.3 - Tryb prosty w menu Start. Dzienniki są w folderze %LOCALAPPDATA%\CzupaZ."
+!define MUI_FINISHPAGE_TEXT "Aby udostępniać strój, włącz Auto Sync w ustawieniach garderoby. Jeśli launcher się nie otworzy, wybierz CzupaZ 1.0.0 - Tryb prosty w menu Start. Dzienniki są w folderze %LOCALAPPDATA%\CzupaZ."
 !define MUI_FINISHPAGE_SHOWREADME "$LogName"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Pokaż dziennik instalacji"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
@@ -46,10 +46,10 @@ Var LogName
 !macroend
 Function .onInit
  CreateDirectory "$LOCALAPPDATA\CzupaZ"
- StrCpy $LogName "$LOCALAPPDATA\CzupaZ\setup-283-kreator.log"
+ StrCpy $LogName "$LOCALAPPDATA\CzupaZ\setup-100-kreator.log"
  FileOpen $9 "$LogName" w
  IfErrors +3
- FileWriteUTF16LE /BOM $9 "CzupaZ Setup 2.8.3$\r$\n"
+ FileWriteUTF16LE /BOM $9 "CzupaZ Setup 1.0.0$\r$\n"
  FileClose $9
  ClearErrors
 FunctionEnd
@@ -81,7 +81,7 @@ Function Launch
  MessageBox MB_ICONSTOP "Windows nie uruchomił CzupaZ.exe. Kod $1. Sprawdź $LogName"
  Return
  ${EndIf}
- !insertmacro Note "Proces uruchomiony. Dalszy zapis w start-272.log"
+ !insertmacro Note "Proces uruchomiony. Dalszy zapis w start-100.log"
 FunctionEnd
 Section "Launcher i tryb prosty" main
  SectionIn RO
@@ -106,13 +106,13 @@ Section "Launcher i tryb prosty" main
  checked:
  !insertmacro Note "Potwierdzono obecność launchera, konfiguracji i HUD 1.21.11."
  ClearErrors
- !include "hud.nsh"
+
  !insertmacro Note "Skróty i deinstalator"
  WriteUninstaller "$INSTDIR\Odinstaluj.exe"
- CreateShortcut "$SMPROGRAMS\CzupaZ 2.8.3.lnk" "$INSTDIR\CzupaZ.exe"
- CreateShortcut "$SMPROGRAMS\CzupaZ 2.8.3 - Tryb prosty.lnk" "$INSTDIR\CzupaZ.exe" "--simple"
- WriteRegStr HKCU "${ARP}" "DisplayName" "CzupaZ Client 2.8.3"
- WriteRegStr HKCU "${ARP}" "DisplayVersion" "2.8.3"
+ CreateShortcut "$SMPROGRAMS\CzupaZ 1.0.0.lnk" "$INSTDIR\CzupaZ.exe"
+ CreateShortcut "$SMPROGRAMS\CzupaZ 1.0.0 - Tryb prosty.lnk" "$INSTDIR\CzupaZ.exe" "--simple"
+ WriteRegStr HKCU "${ARP}" "DisplayName" "CzupaZ Client 1.0.0"
+ WriteRegStr HKCU "${ARP}" "DisplayVersion" "1.0.0"
  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\CzupaZ.exe"
  WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Odinstaluj.exe"'
@@ -125,7 +125,7 @@ Section "Launcher i tryb prosty" main
  !insertmacro Note "Koniec kopiowania"
 SectionEnd
 Section "Skrót na pulpicie" desk
- CreateShortcut "$DESKTOP\CzupaZ 2.8.3.lnk" "$INSTDIR\CzupaZ.exe"
+ CreateShortcut "$DESKTOP\CzupaZ 1.0.0.lnk" "$INSTDIR\CzupaZ.exe"
  IfErrors 0 +2
  MessageBox MB_ICONEXCLAMATION "Nie udało się dodać skrótu na pulpicie. Sprawdź menu Start."
 SectionEnd
@@ -143,9 +143,9 @@ Section "Uninstall"
  Delete "$INSTDIR\CzupaZ.exe.config"
  !include "files.nsh"
  RMDir "$INSTDIR\Dane"
- Delete "$DESKTOP\CzupaZ 2.8.3.lnk"
- Delete "$SMPROGRAMS\CzupaZ 2.8.3.lnk"
- Delete "$SMPROGRAMS\CzupaZ 2.8.3 - Tryb prosty.lnk"
+ Delete "$DESKTOP\CzupaZ 1.0.0.lnk"
+ Delete "$SMPROGRAMS\CzupaZ 1.0.0.lnk"
+ Delete "$SMPROGRAMS\CzupaZ 1.0.0 - Tryb prosty.lnk"
  DeleteRegKey HKCU "${ARP}"
  Delete "$INSTDIR\Odinstaluj.exe"
  RMDir "$INSTDIR"

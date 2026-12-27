@@ -41,7 +41,7 @@ partial class Window {
  if(basic||recovering)return;try{if(Environment.OSVersion.Platform==PlatformID.Win32NT)precise=timeBeginPeriod(1)==0;}catch(Exception error){Boot.Note(error.Message);}
  ticker=new System.Threading.Timer(_=>{
  if(System.Threading.Interlocked.Exchange(ref waiting,1)!=0)return;
- try{BeginInvoke(new Action(()=>{try{if(!IsDisposed&&!basic&&!recovering){int delay=WindowState==FormWindowState.Minimized?400:!ContainsFocus&&Environment.OSVersion.Platform==PlatformID.Win32NT?250:easing||transition>0?IntervalMs:page==0?(busy?50:active||eco||versionsOpen?125:Math.Max(20,IntervalMs)):page==2?IntervalMs:90;
+ try{BeginInvoke(new Action(()=>{try{if(!IsDisposed&&!basic&&!recovering){int delay=active&&!ContainsFocus?950:WindowState==FormWindowState.Minimized?400:!ContainsFocus&&Environment.OSVersion.Platform==PlatformID.Win32NT?250:easing||transition>0?IntervalMs:page==0?(busy?50:active||eco||versionsOpen?125:Math.Max(20,IntervalMs)):page==2?IntervalMs:90;
  if(delay!=lastDelay&&ticker!=null){ticker.Change(delay,delay);lastDelay=delay;}tick();}}finally{System.Threading.Interlocked.Exchange(ref waiting,0);}}));}
  catch(InvalidOperationException){System.Threading.Interlocked.Exchange(ref waiting,0);}
  },null,0,IntervalMs);};
