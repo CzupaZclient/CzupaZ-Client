@@ -36,3 +36,9 @@ Ta wersja nie ma podpisu cyfrowego. Nie uzyskano zatwierdzenia SignPath. Przed w
 ## Licencja
 
 Własny kod CzupaZ udostępniamy na licencji [MIT](LICENSE). Licencja nie obejmuje Minecrafta, Prism Launcher, modów pobieranych z Modrinth, grafik ani cudzych znaków towarowych. Inter ma [osobną licencję OFL](design/assets/czupazhud/OFL.txt).
+
+## GitHub Actions
+
+Workflow CzupaZ build uruchamia się po zmianie main lub release/** i przy pull requestach do tych gałęzi. Testuje API, kompiluje mod Fabric, launcher i instalator deweloperski. Sprawdza też integralność wypakowanych plików. Nie uruchamia gry, nie podpisuje kodu i nie tworzy publicznego wydania.
+
+Bez oryginalnych grafik kompilacja korzysta z obrazów testowych. Takie pliki wykonywalne nie są udostępniane. Do kompilacji z grafikami ustaw zmienną repozytorium CZUPAZ_ASSETS_URL na publiczny adres HTTPS archiwum ZIP z katalogiem Dane zawierającym hud1.21.11.jar, atlas.png, logo.png, orbit.png, mono.png i winter.png. Używaj tylko zasobów dopuszczonych do dystrybucji. Importer weryfikuje sumy z assets.json. Nie wpisuj tokenów do adresu URL. Po udanym pushu z kompletem grafik niezależny pakiet testowy dla 1.21.11 pozostaje dostępny przez 7 dni w Actions.

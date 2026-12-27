@@ -1,0 +1,45 @@
+name: CzupaZ build
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main, 'release/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test cosmetics API
+        run: node api/test.mjs
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mono-devel libgdiplus python3-pil
+      - name: Build and verify Fabric, Windows launcher and NSIS installer
+        env:
+          CZUPAZ_ASSETS_URL: ${{ vars.CZUPAZ_ASSETS_URL }}
+        run: bash ci/build.sh
+      - name: Save verified development build with original assets
+        if: success() && vars.CZUPAZ_ASSETS_URL != '' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CzupaZ-dev-${{ github.sha }}
+          path: |
+            installer/CzupaZ-Setup-1.0.0-RC1-dev.exe
+            proto/hud1.21.11.jar
+            checksums.txt
+          if-no-files-found: error
+          retention-days: 7
